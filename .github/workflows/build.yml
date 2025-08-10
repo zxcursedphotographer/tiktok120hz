@@ -1,0 +1,47 @@
+name: Android build and package Magisk
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/gradle-build-action@v2
+        with:
+          gradle-version: '8.2'
+
+      - name: Build APK (assembleRelease)
+        run: |
+          ./gradlew assembleRelease --no-daemon
+        env:
+          JAVA_HOME: ${{ env.JAVA_HOME }}
+
+      - name: Prepare magisk module
+        run: |
+          mkdir -p magisk-module/system/priv-app/TikTok120Hz
+          # copy APK if present
+          if [ -f app/build/outputs/apk/release/app-release.apk ]; then
+            cp app/build/outputs/apk/release/app-release.apk magisk-module/system/priv-app/TikTok120Hz/TikTok120Hz.apk
+          else
+            echo "APK not found (build failed?), workflow will still package magisk skeleton"
+          fi
+          cd magisk-module && zip -r ../tiktok120hz-magisk.zip .
+
+      - name: Upload artifact (magisk zip)
+        uses: actions/upload-artifact@v4
+        with:
+          name: tiktok120hz-magisk
+          path: tiktok120hz-magisk.zip

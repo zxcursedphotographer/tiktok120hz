@@ -1,0 +1,11 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.tiktok120hz">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application android:label="TikTok 120Hz">
+        <meta-data android:name="xposedmodule" android:value="true" />
+        <meta-data android:name="xposeddescription" android:value="Forces 120Hz and max video quality in TikTok" />
+        <meta-data android:name="xposedminversion" android:value="93" />
+    </application>
+</manifest>
